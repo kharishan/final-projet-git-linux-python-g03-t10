@@ -46,6 +46,8 @@ def test_ecart_au_cac40(prices):
 
 def test_donnees_vides():
     with pytest.raises(ValueError):
+        daily_returns(pd.DataFrame())
+    with pytest.raises(ValueError):
         base_100(pd.DataFrame())
     with pytest.raises(ValueError):
         cumulative_performance(pd.DataFrame({"BNP": [50.0]}))
