@@ -21,6 +21,14 @@ bash scripts/setup.sh
 source .venv/bin/activate
 ```
 
+## Lancer le dashboard
+
+```bash
+python -m src.app.dashboard
+```
+
+Puis ouvrir http://127.0.0.1:8050. Si Yahoo Finance ne répond pas, l'appli utilise les données d'exemple et l'indique en haut de la page.
+
 ## Tests
 
 ```bash
