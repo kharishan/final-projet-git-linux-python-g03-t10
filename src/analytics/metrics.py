@@ -6,6 +6,8 @@ from src.config import BENCHMARK
 
 
 def daily_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    if prices.empty:
+        raise ValueError("Pas de données pour calculer les rendements")
     return prices.pct_change().dropna()
 
 
