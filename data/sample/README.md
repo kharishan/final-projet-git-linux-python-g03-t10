@@ -1,6 +1,7 @@
-# Données exemples (hors ligne)
+# Données d'exemple (hors ligne)
 
-Ce dossier contiendra les jeux de données utilisés par les tests et la CI (Issue #2).
+`prices.csv` contient des prix **inventés** pour les tests : 10 dates, 3 tickers (BNP, GLE, CAC40), colonnes de `config.COLUMNS`.
 
-Ces fichiers sont des **échantillons de test**, pas des données LIVE.
-Ils ne doivent jamais être présentés comme une acquisition Yahoo Finance réelle.
+BNP est absent exprès le 2026-01-08, pour tester l'alignement des dates.
+
+Ce ne sont pas des données live et elles ne doivent pas être présentées comme de vrais cours Yahoo Finance.
