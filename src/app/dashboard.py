@@ -1,29 +1,35 @@
 """Dashboard Dash, à lancer avec : python -m src.app.dashboard"""
 
-from pathlib import Path
-
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 
 from src.analytics.metrics import base_100, cumulative_performance, spread_vs_benchmark
 from src.config import BENCHMARK, INSTRUMENT_A, INSTRUMENT_B, get_asset
-from src.data.align import align_prices
-from src.data.loader import load_prices_csv
+from src.data.align import align_prices, count_removed_dates
 from src.data.yahoo import fetch_yahoo
 
-SAMPLE = Path(__file__).parents[2] / "data" / "sample" / "prices.csv"
 MONTHS = {"1M": 1, "3M": 3, "6M": 6, "1A": 12}
 COLORS = {"BNP": "#00915a", "GLE": "#e2001a", "CAC40": "#1f3b73"}
+STYLE = {
+    "maxWidth": "1000px",
+    "margin": "auto",
+    "fontFamily": "sans-serif",
+    "textAlign": "center",
+}
 
 
 def load_prices():
     try:
-        return align_prices(fetch_yahoo()), "Yahoo Finance"
+        df = fetch_yahoo()
+        prices = align_prices(df)
+    except ValueError as error:
+        return None, 0, str(error)
     except Exception as error:
         # yfinance peut lever beaucoup d'erreurs différentes (réseau, format...)
         print(f"Yahoo Finance indisponible : {error}")
-        return align_prices(load_prices_csv(SAMPLE)), "données d'exemple hors ligne"
+        return None, 0, "Yahoo Finance ne répond pas, réessayez plus tard."
+    return prices, count_removed_dates(df), ""
 
 
 def filter_period(prices, period):
@@ -69,27 +75,32 @@ def make_table(prices):
     return html.Table([html.Thead(header), html.Tbody(rows)], style={"width": "100%"})
 
 
-def describe(prices, source):
+def describe(prices, removed):
     start, end = prices.index[0], prices.index[-1]
-    return f"Source : {source} | Du {start:%d/%m/%Y} au {end:%d/%m/%Y} | Fréquence : journalière"
+    return (
+        f"Source : Yahoo Finance | Du {start:%d/%m/%Y} au {end:%d/%m/%Y} | "
+        f"Fréquence : journalière | Dates enlevées : {removed}"
+    )
 
 
-def create_app(prices, source):
+def create_app(prices, removed, message):
     app = Dash(__name__, title="MarketPulse")
+    title = html.H1(f"{INSTRUMENT_A.name} et {INSTRUMENT_B.name} vs {BENCHMARK.name}")
+
+    # pas de graphique si on n'a pas les données
+    if message:
+        app.layout = html.Div([title, html.P(message)], style=STYLE)
+        return app
+
     app.layout = html.Div(
         [
-            html.H1(f"{INSTRUMENT_A.name} et {INSTRUMENT_B.name} vs {BENCHMARK.name}"),
+            title,
             html.P(id="infos"),
             dcc.RadioItems(list(MONTHS), "1A", id="period", inline=True),
             dcc.Graph(id="graph"),
             html.Div(id="table"),
         ],
-        style={
-            "maxWidth": "1000px",
-            "margin": "auto",
-            "fontFamily": "sans-serif",
-            "textAlign": "center",
-        },
+        style=STYLE,
     )
 
     @app.callback(
@@ -100,7 +111,7 @@ def create_app(prices, source):
     )
     def update(period):
         selected = filter_period(prices, period)
-        return describe(selected, source), make_figure(selected), make_table(selected)
+        return describe(selected, removed), make_figure(selected), make_table(selected)
 
     return app
 

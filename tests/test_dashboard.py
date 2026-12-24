@@ -41,19 +41,3 @@ def test_table_performance_et_ecart():
         ["Société Générale", "-5.00 %", "-7.00 pts"],
         ["CAC 40", "+2.00 %", "-"],
     ]
-
-
-def test_donnees_exemple_si_yahoo_echoue(monkeypatch):
-    def yahoo_en_panne():
-        raise ConnectionError("pas de réseau")
-
-    monkeypatch.setattr(dashboard, "fetch_yahoo", yahoo_en_panne)
-    prices, source = dashboard.load_prices()
-    assert source == "données d'exemple hors ligne"
-    assert len(prices) == 9
-
-
-def test_yahoo_utilise_si_disponible(monkeypatch):
-    sample = dashboard.load_prices_csv(dashboard.SAMPLE)
-    monkeypatch.setattr(dashboard, "fetch_yahoo", lambda: sample)
-    assert dashboard.load_prices()[1] == "Yahoo Finance"
