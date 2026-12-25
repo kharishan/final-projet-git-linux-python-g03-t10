@@ -1,6 +1,6 @@
 # Cahier des charges MarketPulse
 
-Statut : en attente de validation par l'intervenant (09/12/2026)
+Statut : version finale v1.0.0 (25/12/2026)
 
 ## Équipe
 
@@ -70,7 +70,7 @@ Suivi dans les [Issues GitHub](https://github.com/kharishan/final-projet-git-lin
 
 ## Lancement et tests
 
-Voir le README : `bash scripts/setup.sh` puis `bash scripts/check.sh`. La commande pour lancer le dashboard sera ajoutée avec l'Issue #6.
+Voir le README : `bash scripts/setup.sh` puis `bash scripts/check.sh`. Le dashboard se lance avec `python -m src.app.dashboard`, sur http://127.0.0.1:8050.
 
 ## Risques et exclusions
 
