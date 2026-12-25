@@ -27,7 +27,7 @@ source .venv/bin/activate
 python -m src.app.dashboard
 ```
 
-Puis ouvrir http://127.0.0.1:8050. Si Yahoo Finance ne répond pas, l'appli utilise les données d'exemple et l'indique en haut de la page.
+Puis ouvrir http://127.0.0.1:8050. Si Yahoo Finance ne répond pas ou si une série est vide, l'appli affiche un message à la place du graphique.
 
 ## Tests
 
