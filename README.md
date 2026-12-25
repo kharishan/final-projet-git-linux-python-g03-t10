@@ -50,6 +50,14 @@ Lance ruff et pytest. Les tests n'ont pas besoin d'internet.
 
 Une Issue, une branche `feature/issue-<n>-...`, une PR relue par quelqu'un d'autre, puis merge quand la CI est verte.
 
-## Données et limites
+## Sources de données
 
-Les données viennent de Yahoo Finance via `yfinance`. On utilise le cours ajusté des dividendes pour les actions, alors que le CAC 40 est un indice de prix (sans dividendes), ce qui avantage un peu les deux banques dans la comparaison.
+- **Yahoo Finance**, via `yfinance` : un an de cotations journalières, récupérées au lancement du dashboard. Pas de clé d'API.
+- **`data/sample/`** : jeu d'exemple versionné, utilisé uniquement par les tests. Ce ne sont pas des données live et le dashboard ne s'en sert pas.
+
+## Limites connues
+
+- **Dépendance à Yahoo Finance.** Aucune garantie de service : si Yahoo ne répond pas ou change son format, le dashboard affiche un message d'erreur à la place du graphique. Il n'y a pas de repli automatique sur les données d'exemple.
+- **Le CAC 40 est un indice de prix**, sans dividendes réinvestis, alors qu'on utilise le cours ajusté des dividendes pour les deux banques. La comparaison avantage donc un peu BNP et Société Générale.
+- **Les dates sont alignées sur les trois séries** : une journée où l'un des trois actifs n'a pas de cours est retirée, sans interpolation.
+- Les versions des dépendances ne sont pas figées dans `requirements.txt`.
